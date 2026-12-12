@@ -40,6 +40,26 @@ jobs:
       - name: Add .nojekyll for GitHub Pages
         run: touch dist/.nojekyll
 
+      - name: Validate dist artifact contents
+        run: |
+          set -e
+          test -f dist/index.html || { echo "ERROR: dist/index.html missing"; exit 1; }
+          test -f dist/.nojekyll || { echo "ERROR: dist/.nojekyll missing"; exit 1; }
+          ls dist/assets/*.js >/dev/null 2>&1 || { echo "ERROR: no compiled JS bundle in dist/assets"; exit 1; }
+          ls dist/assets/*.css >/dev/null 2>&1 || { echo "ERROR: no compiled CSS bundle in dist/assets"; exit 1; }
+          if grep -q "/src/main.ts" dist/index.html; then
+            echo "ERROR: dist/index.html still references /src/main.ts"
+            exit 1
+          fi
+          grep -q "/avinaashayushi/assets/index-" dist/index.html || {
+            echo "ERROR: dist/index.html does not reference /avinaashayushi/assets/index-"
+            exit 1
+          }
+          echo "=== dist/index.html ==="
+          cat dist/index.html
+          echo "=== dist/assets ==="
+          ls -la dist/assets
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
